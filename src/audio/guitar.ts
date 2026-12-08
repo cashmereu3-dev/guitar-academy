@@ -73,7 +73,7 @@ export function pluck(midi: number, when?: number, vol = 0.32): void {
   s.start(when ?? c.currentTime);
 }
 
-export function click(when: number, accent: boolean): void {
+export function click(when: number, accent: boolean, out?: AudioNode): void {
   const c = audioCtx();
   if (!c) return;
   const o = c.createOscillator();
@@ -83,7 +83,7 @@ export function click(when: number, accent: boolean): void {
   g.gain.exponentialRampToValueAtTime(accent ? 0.5 : 0.3, when + 0.002);
   g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
   o.connect(g);
-  g.connect(c.destination);
+  g.connect(out ?? c.destination);
   o.start(when);
   o.stop(when + 0.06);
 }

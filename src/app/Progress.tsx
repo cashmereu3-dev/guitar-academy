@@ -56,6 +56,14 @@ function Recorder() {
   const [left, setLeft] = useState(0);
   const [err, setErr] = useState<string | null>(null);
   const mr = useRef<MediaRecorder | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      if (mr.current?.state === 'recording') mr.current.stop();
+    };
+  }, []);
   const urls = useRef(new Map<number, string>());
 
   const refresh = () => void listRecordings().then(setRecs);
@@ -89,6 +97,7 @@ function Recorder() {
       let s = 30;
       setLeft(s);
       const iv = window.setInterval(() => {
+        if (!alive.current) { window.clearInterval(iv); if (rec.state === 'recording') rec.stop(); return; }
         s -= 1;
         setLeft(s);
         if (s <= 0 || rec.state !== 'recording') {
@@ -155,6 +164,7 @@ export default function Progress({ onSoundCheck }: { onSoundCheck: () => void })
 
   return (
     <div className="progress">
+      <h1 className="sr-only">Your progress</h1>
       <div className="p-stats">
         <div><b>{streak()}</b><span>day streak</span></div>
         <div><b>{weekMin}</b><span>min this week</span></div>
@@ -189,11 +199,19 @@ export default function Progress({ onSoundCheck }: { onSoundCheck: () => void })
                   const isNext = !done && !nextMarked;
                   if (isNext) nextMarked = true;
                   return (
-                    <a key={s.id} href={s.id === 'sound' ? undefined : s.href} onClick={s.id === 'sound' ? onSoundCheck : undefined} className={`node ${done ? 'done' : isNext ? 'next' : ''}`}>
-                      <i aria-hidden="true">{done ? '✓' : isNext ? '→' : ''}</i>
-                      <b>{s.name}</b>
-                      <span>{s.how}</span>
-                    </a>
+                    s.id === 'sound' ? (
+                      <button key={s.id} type="button" onClick={onSoundCheck} className={`node ${done ? 'done' : isNext ? 'next' : ''}`}>
+                        <i aria-hidden="true">{done ? '✓' : isNext ? '→' : ''}</i>
+                        <b>{s.name}</b>
+                        <span>{s.how}</span>
+                      </button>
+                    ) : (
+                      <a key={s.id} href={s.href} className={`node ${done ? 'done' : isNext ? 'next' : ''}`}>
+                        <i aria-hidden="true">{done ? '✓' : isNext ? '→' : ''}</i>
+                        <b>{s.name}</b>
+                        <span>{s.how}</span>
+                      </a>
+                    )
                   );
                 })}
               </div>

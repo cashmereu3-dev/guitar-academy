@@ -53,13 +53,17 @@ export default function ChordCheck({ initial }: { initial?: string }) {
     busy.current = true;
     const before = base.current ? new Float32Array(base.current) : null;
     setStatus('hearing');
+    const sp = li.spectrum;
+    const alive = () => l.current === li && !!li.spectrum;
     await new Promise((r) => setTimeout(r, 140));
-    const n = li.spectrum.frequencyBinCount;
+    if (!alive()) { busy.current = false; setStatus('idle'); return; }
+    const n = sp.frequencyBinCount;
     const acc = new Float32Array(n).fill(0);
     const tmp = new Float32Array(n);
     const frames = 8;
     for (let k = 0; k < frames; k++) {
-      li.spectrum.getFloatFrequencyData(tmp);
+      if (!alive()) { busy.current = false; setStatus('idle'); return; }
+      sp.getFloatFrequencyData(tmp);
       for (let i = 0; i < n; i++) acc[i] += Math.pow(10, Math.max(-160, tmp[i]) / 20) / frames;
       await new Promise((r) => setTimeout(r, 55));
     }

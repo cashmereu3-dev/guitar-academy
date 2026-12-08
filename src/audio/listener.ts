@@ -119,6 +119,15 @@ export class Listener {
     this.spectrum.smoothingTimeConstant = 0;
     src.connect(this.spectrum);
     this.timer = window.setInterval(() => this.tick(), 20);
+    await this.lockScreen();
+    document.addEventListener('visibilitychange', this.onVisible);
+  }
+
+  private onVisible = () => {
+    if (document.visibilityState === 'visible' && this.stream) void this.lockScreen();
+  };
+
+  private async lockScreen(): Promise<void> {
     try {
       const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
       this.wake = (await nav.wakeLock?.request('screen')) ?? null;
@@ -145,6 +154,7 @@ export class Listener {
     this.stream = null;
     this.analyser = null;
     this.spectrum = null;
+    document.removeEventListener('visibilitychange', this.onVisible);
     void this.wake?.release().catch(() => undefined);
     this.wake = null;
   }

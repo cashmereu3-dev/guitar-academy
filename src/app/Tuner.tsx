@@ -55,6 +55,7 @@ export default function Tuner() {
 
   return (
     <div className="tuner">
+      <h1 className="sr-only">Tuner</h1>
       <div className="tuner-card">
         <p className="kicker">Standard tuning · E A D G B e</p>
         <svg viewBox="0 0 400 230" className="dial" role="img" aria-label={reading ? `${reading.note}, ${cents} cents` : 'Tuner idle'}>
@@ -86,7 +87,7 @@ export default function Tuner() {
         <button type="button" className="btn red" onClick={toggle}>{on ? 'Stop tuner' : 'Start tuner (mic)'}</button>
       </div>
       <div className="ref">
-        <h3>Reference tones</h3>
+        <h2 className="h3">Reference tones</h2>
         <p>Tap a string to hear the note it should be.</p>
         <div className="ref-btns">
           {STRINGS.map((s) => (

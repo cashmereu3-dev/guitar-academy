@@ -8,10 +8,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        app: resolve(__dirname, 'app.html'),
-        program: resolve(__dirname, 'program.html'),
-        privacy: resolve(__dirname, 'privacy.html'),
+        main: resolve(import.meta.dirname, 'index.html'),
+        app: resolve(import.meta.dirname, 'app.html'),
+        program: resolve(import.meta.dirname, 'program.html'),
+        privacy: resolve(import.meta.dirname, 'privacy.html'),
       },
     },
   },

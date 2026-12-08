@@ -1,5 +1,5 @@
 // Guitar Academy offline cache: pages network-first, assets cache-first.
-const CACHE = 'ga-v1';
+const CACHE = 'ga-v2';
 const CORE = ['./', './index.html', './app.html', './program.html', './privacy.html', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

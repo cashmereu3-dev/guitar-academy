@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guitar Academy · 12-Month Program</title>
+<meta name="description" content="A month-by-month electric guitar program: daily practice plans, chord and scale diagrams, checkpoints, and links into the listening coach.">
 <meta name="theme-color" content="#24140d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -55,6 +56,7 @@ button{font:inherit}
 <nav class="rail" id="rail"><a href="#plan">Plan</a><a href="#p1">1 Foundations</a><a href="#p2">2 Rhythm</a><a href="#p3">3 Lead</a><a href="#p4">4 Fretboard</a><a href="#p5">5 Your sound</a><a href="#p6">6 Advanced</a><a href="#fix">Fixes</a><a class="app" href="app.html#today">App</a></nav>
 <div class="pct"><span>Progress </span><b id="pctN">0%</b></div>
 </div></header>
+<main id="main">
 
 <style>
 .hero{background:radial-gradient(120% 90% at 85% 10%,#4a2617 0%,#24140d 55%,#170d09 100%);color:var(--pearl);overflow:hidden;position:relative}
@@ -158,7 +160,7 @@ button{font:inherit}
 <div class="day">
 <div class="panel">
 <h3>Your 45-minute practice session</h3>
-<div class="stack"><div style="flex:5;background:#8a6a55">Warm-up</div><div style="flex:10;background:#d8332a">Technique</div><div style="flex:10;background:#e0a43a">Chords</div><div style="flex:10;background:#2f8f83">Lead</div><div style="flex:10;background:#4b5ea8">Songs</div></div>
+<div class="stack"><div style="flex:5;background:#8a6a55">Warm-up</div><div style="flex:10;background:#d8332a">Technique</div><div style="flex:10;background:#e0a43a;color:#2a1810">Chords</div><div style="flex:10;background:#24756b">Lead</div><div style="flex:10;background:#4b5ea8">Songs</div></div>
 <ul class="legend">
 <li><i style="background:#8a6a55"></i><b>5 min</b><span>1-2-3-4 finger exercise with the metronome</span></li>
 <li><i style="background:#d8332a"></i><b>10 min</b><span>This phase's technique drill</span></li>
@@ -629,6 +631,7 @@ footer{padding:32px 0 48px;color:var(--soft);font-size:14px;border-top:1px solid
 <div><b>Too much gain</b><span class="sym">Mistakes hidden until you play clean</span><span class="fx">Practice clean. Add distortion for the last run only.</span></div>
 </div>
 </div></section>
+</main>
 <footer><div class="wrap">The Coach listens through your mic and grades each note. Your checkpoint ticks are saved in this browser on this device. <a href="privacy.html">Privacy</a> Sounds are synthesized guitar plucks: tap a chart once to unlock audio.</div></footer>
 
 <style>
@@ -774,6 +777,7 @@ render();
 const links=[...document.querySelectorAll('#rail a')];const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id));const a=links.find(a=>a.getAttribute('href')==='#'+en.target.id),rl=document.getElementById('rail');if(a&&rl)rl.scrollTo({left:a.offsetLeft-rl.offsetLeft-12,behavior:'smooth'})}})},{rootMargin:'-45% 0px -50% 0px'});
 ['plan','p1','p2','p3','p4','p5','p6','fix'].forEach(id=>{const el=document.getElementById(id);el&&io.observe(el)});
 }
+document.querySelectorAll('button.zoom svg,button.chord svg').forEach(v=>v.setAttribute('aria-hidden','true'));
 </script>
 </body>
 </html>

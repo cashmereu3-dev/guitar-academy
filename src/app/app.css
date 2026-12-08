@@ -95,3 +95,7 @@
 .reclist{list-style:none;padding:0;display:grid;gap:8px}
 .reclist li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;font-size:14px}
 @media(max-width:600px){.p-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ba{grid-template-columns:1fr}.reclist li{grid-template-columns:1fr}}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button.node{font:inherit;text-align:left;width:100%}
+.tuner h2.h3{font-size:1.17em;margin:1em 0 .5em}

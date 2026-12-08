@@ -59,9 +59,20 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
   st.current.targets = targets;
   st.current.mode = mode;
 
+  const clickBus = useRef<GainNode | null>(null);
   const clearTimers = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
+    // silence any metronome clicks already scheduled for this run
+    try { clickBus.current?.disconnect(); } catch { /* already disconnected */ }
+    clickBus.current = null;
+  };
+
+  const flushTime = () => {
+    if (!listener.current) return;
+    const now = performance.now();
+    addPracticeSeconds(Math.round((now - micStart.current) / 1000));
+    micStart.current = now;
   };
 
   const finish = useCallback((vs: Verdict[]) => {
@@ -101,7 +112,7 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
   const onNote = useCallback((n: NoteEvent) => {
     const s = st.current;
     setLive({ note: midiName(n.midi), cents: n.cents });
-    if (s.phase !== 'running') return;
+    if (s.phase !== 'running' && !(s.mode === 'tempo' && s.phase === 'countin')) return;
     if (s.mode === 'follow') {
       const tg = s.targets[s.idx];
       if (!tg) return;
@@ -131,12 +142,6 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
     }
   }, [record, finish]);
 
-  const flushTime = () => {
-    if (!listener.current) return;
-    const now = performance.now();
-    addPracticeSeconds(Math.round((now - micStart.current) / 1000));
-    micStart.current = now;
-  };
 
   useEffect(() => {
     const onHide = () => flushTime();
@@ -226,9 +231,12 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
     st.current.phase = 'countin';
     setPhase('countin');
     const n = targets.length;
+    const bus = c.createGain();
+    bus.connect(c.destination);
+    clickBus.current = bus;
     for (let i = -4; i < n; i++) {
       const tt = start + i * beatSec;
-      click(tt, i < 0 ? i === -4 : i % 4 === 0);
+      click(tt, i < 0 ? i === -4 : i % 4 === 0, bus);
       const delay = Math.max(0, (tt - c.currentTime) * 1000);
       timers.current.push(
         window.setTimeout(() => {
@@ -352,7 +360,7 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
             )}
           </div>
           <div className="ear">
-            <div className="meter" aria-label="Input level"><i style={{ width: `${level}%` }} /></div>
+            <div className="meter" role="meter" aria-label="Input level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level)}><i style={{ width: `${level}%` }} /></div>
             <p className="heard">
               {listening ? (live ? <>Hearing <b>{live.note}</b> <span>{live.cents > 0 ? '+' : ''}{live.cents}¢</span></> : 'Listening… play a note') : 'Mic off'}
             </p>
