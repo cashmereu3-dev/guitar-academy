@@ -91,7 +91,10 @@ function App() {
           {PAYWALL && <a href="#account" className="acct-mobile">{acct.session ? (premium ? 'Account' : 'Upgrade') : 'Sign in'}</a>}
         </div>
       </header>
-      <main className="wrap app-main">{view}</main>
+      <main className="wrap app-main">
+        {!PAYWALL && <p className="promo-bar"><b>First week free.</b> Every song, lesson and the listening coach is unlocked. Then $15/month.</p>}
+        {view}
+      </main>
       <footer className="wrap foot">
         Play clean (no distortion) with the phone close to the guitar, or plug into an audio interface. · <a href="privacy.html">Privacy</a>
       </footer>

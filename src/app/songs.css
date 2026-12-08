@@ -41,3 +41,6 @@
 .plan-card h2{margin:0;font-size:28px}.plan-card p{margin:0;color:var(--soft)}
 .perks{margin:0;padding-left:20px;color:var(--soft)}
 .toast{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);padding:10px 14px;border-radius:12px;margin:0}
+
+.promo-bar{margin:0 0 18px;padding:10px 16px;border-radius:14px;background:color-mix(in srgb,var(--gold) 16%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);font-size:15px}
+.promo-bar b{color:var(--red2)}
