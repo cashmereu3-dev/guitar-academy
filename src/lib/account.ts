@@ -6,6 +6,9 @@ const URL = 'https://vgnoqvqwehmuisvdfqsy.supabase.co';
 const KEY = 'sb_publishable_vTou7mK5Lisw-hnt3Sy3iQ_lfhBfMqK';
 export const supabase = createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
+/** Paywall switch. Off: everything is free and no sign-in is shown. Turn on when Stripe is ready. */
+export const PAYWALL = false;
+
 export const PRICE = '$15/month';
 export const TRIAL_DAYS = 3;
 
@@ -86,6 +89,11 @@ export async function refreshPlan(): Promise<void> {
 let started = false;
 function init() {
   if (started) return;
+  if (!PAYWALL) {
+    started = true;
+    set({ ready: true });
+    return;
+  }
   started = true;
   void supabase.auth.getSession().then(async ({ data }) => {
     set({ session: data.session });
@@ -115,7 +123,7 @@ export function useAccount(): State {
   return s;
 }
 
-export const isPremium = (s: State) => !!s.plan?.premium && !!s.session;
+export const isPremium = (s: State) => !PAYWALL || (!!s.plan?.premium && !!s.session);
 
 export async function startCheckout(): Promise<void> {
   const r = await call('checkout');

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import Coach from './Coach';
 import Songs from './Songs';
 import Account, { Paywall } from './Account';
-import { isPremium, useAccount } from '../lib/account';
+import { isPremium, PAYWALL, useAccount } from '../lib/account';
 import './songs.css';
 import Tuner from './Tuner';
 import Today from './Today';
@@ -55,6 +55,7 @@ function App() {
   const view = (() => {
     switch (tab) {
       case 'account':
+        if (!PAYWALL) return <Songs key="s" />;
         return <Account key={route.arg ?? 'a'} arg={route.arg} />;
       case 'coach':
         if (!premium) return locked('The Coach');
@@ -84,10 +85,10 @@ function App() {
               <a key={t.id} href={`#${t.id}`} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined}>{t.label}</a>
             ))}
             <a href="program.html" className="prog">Program</a>
-            <a href="#account" className={`acct ${tab === 'account' ? 'on' : ''}`}>{acct.session ? (premium ? 'Account' : 'Upgrade') : 'Sign in'}</a>
+            {PAYWALL && <a href="#account" className={`acct ${tab === 'account' ? 'on' : ''}`}>{acct.session ? (premium ? 'Account' : 'Upgrade') : 'Sign in'}</a>}
           </nav>
           <a href="program.html" className="prog-mobile">Program</a>
-          <a href="#account" className="acct-mobile">{acct.session ? (premium ? 'Account' : 'Upgrade') : 'Sign in'}</a>
+          {PAYWALL && <a href="#account" className="acct-mobile">{acct.session ? (premium ? 'Account' : 'Upgrade') : 'Sign in'}</a>}
         </div>
       </header>
       <main className="wrap app-main">{view}</main>
