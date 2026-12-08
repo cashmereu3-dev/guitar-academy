@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar Academy · Learn electric guitar with a coach that listens</title>
+<meta name="description" content="A 12-month electric guitar program plus a practice coach that listens through your mic and tells you exactly what's right and wrong. Tuner, chord check, drills and progress tracking.">
+<meta name="theme-color" content="#24140d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta property="og:title" content="Guitar Academy">
+<meta property="og:description" content="Learn electric guitar with a coach that listens to you play.">
+<meta property="og:image" content="https://guitaracademy.online/icons/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident teacher, warm stage energy
+   IDEA: the page is a guitar on a rosewood stage
+   PICTURE: the drawn guitar in the hero, then the coach's verdict cards as proof
+   COLOUR and TYPE: rosewood, pearl, Fiesta red; Barlow Condensed headings
+   LAYOUT: hero, what it does, how the coach works, the 12-month road, final call */
+:root{--bg:#f7f2ea;--bg2:#efe5d7;--card:#fffdf9;--ink:#2a1810;--soft:#6e5646;--line:#e2d3c0;--red:#d8332a;--red2:#b8261e;--pearl:#f6f1e7;--wood:#3a2116;--gold:#e0a43a;--ok:#2fbf71}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:700;text-decoration:none;font-size:17px}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 12px 26px -10px rgba(216,51,42,.85)}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--pearl);border:1px solid rgba(255,255,255,.25)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.nav{position:absolute;top:0;left:0;right:0;z-index:5}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:68px;color:var(--pearl)}
+.brand{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:23px;display:flex;align-items:center;gap:9px;text-decoration:none}
+.brand i{width:13px;height:13px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(216,51,42,.35)}
+.nav nav{margin-left:auto;display:flex;gap:18px;font-weight:600;font-size:15px}
+.nav nav a{text-decoration:none;opacity:.85}.nav nav a:hover{opacity:1}
+.hero{background:radial-gradient(120% 90% at 85% 10%,#4a2617 0%,#24140d 55%,#170d09 100%);color:var(--pearl);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center;padding-top:110px;padding-bottom:clamp(48px,7vw,90px)}
+.kick{color:#ffb4a8;font-weight:600;margin:0 0 10px}
+.hero h1{font-size:clamp(46px,6.6vw,80px);line-height:.96;margin:0 0 18px;font-weight:800;text-wrap:balance}
+.hero h1 em{font-style:normal;color:#ff6a5e}
+.lead{font-size:19px;color:#e9dccd;max-width:44ch;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.play{display:inline-flex;align-items:center;gap:10px;margin-top:18px;color:#c9b5a2;font-size:14.5px}
+.play b{color:var(--pearl)}
+.play svg{width:20px;height:20px}
+.gtr{width:100%;height:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-top:84px}.gtr{order:-1;max-height:240px}.nav nav a:not(.app){display:none}}
+</style>
+<header class="nav"><div class="wrap"><a class="brand" href="./"><i></i>Guitar Academy</a><nav><a href="#coach">The Coach</a><a href="#program">Program</a><a class="app" href="app.html">Open the app →</a></nav></div></header>
+<section class="hero"><div class="wrap">
+<div>
+<p class="kick">Electric guitar, from first note to your own sound</p>
+<h1>The guitar teacher that <em>actually listens</em></h1>
+<p class="lead">Play into your phone or laptop. Guitar Academy hears every note and tells you what was right, what was wrong, and exactly how to fix it, then builds tomorrow's practice around it.</p>
+<div class="cta"><a class="btn red" href="app.html">Start practicing free</a><a class="btn ghost" href="program.html">See the 12-month program</a></div>
+<p class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e0a43a" d="M5 3l15 9-15 9z"/></svg><span>Android app <b>coming soon to Google Play</b>. Works in your browser today.</span></p>
+</div>
+<svg class="gtr" viewBox="0 0 900 330" role="img" aria-label="Electric guitar illustration">
+<defs>
+<radialGradient id="burst" cx="40%" cy="50%" r="65%"><stop offset="0" stop-color="#ff5b4a"/><stop offset=".55" stop-color="#d8332a"/><stop offset=".85" stop-color="#7c1812"/><stop offset="1" stop-color="#3b0b08"/></radialGradient>
+<linearGradient id="maple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c48a"/><stop offset="1" stop-color="#c8955a"/></linearGradient>
+<linearGradient id="rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a1b"/><stop offset="1" stop-color="#2b170f"/></linearGradient>
+<linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f6"/><stop offset=".5" stop-color="#a7a8ad"/><stop offset="1" stop-color="#e2e2e6"/></linearGradient>
+</defs>
+<ellipse cx="420" cy="300" rx="380" ry="16" fill="rgba(0,0,0,.35)"/>
+<path d="M330 168 L800 150 L800 190 L330 186Z" fill="url(#maple)"/>
+<path d="M330 156 L760 146 L760 194 L330 184Z" fill="url(#maple)"/>
+<path d="M340 156.5 L760 151 L760 189 L340 183.5Z" fill="url(#rose)"/>
+<g stroke="#d9d9de" stroke-width="2.2">
+<line x1="392" y1="155" x2="392" y2="184.5"/><line x1="440" y1="154.3" x2="440" y2="185"/><line x1="485" y1="153.8" x2="485" y2="185.4"/><line x1="527" y1="153.3" x2="527" y2="185.8"/><line x1="566" y1="152.8" x2="566" y2="186.2"/><line x1="603" y1="152.4" x2="603" y2="186.6"/><line x1="637" y1="152" x2="637" y2="187"/><line x1="669" y1="151.6" x2="669" y2="187.4"/><line x1="699" y1="151.3" x2="699" y2="187.8"/><line x1="727" y1="151" x2="727" y2="188.2"/>
+</g>
+<g fill="#f6f1e7"><circle cx="505" cy="170" r="4"/><circle cx="585" cy="170" r="4"/><circle cx="652" cy="170" r="4"/><circle cx="713" cy="170" r="4"/></g>
+<path d="M760 146 L792 140 C820 128 850 118 878 122 C892 124 896 138 884 146 L860 160 C870 170 872 182 858 190 L800 198 L760 194Z" fill="url(#maple)"/>
+<g fill="url(#chrome)"><circle cx="812" cy="136" r="6"/><circle cx="835" cy="130" r="6"/><circle cx="858" cy="126" r="6"/><circle cx="848" cy="164" r="6"/><circle cx="826" cy="176" r="6"/><circle cx="804" cy="186" r="6"/></g>
+<path d="M118 66 C170 40 224 66 254 98 C282 72 336 54 366 80 C384 98 366 128 344 148 C360 176 366 222 338 256 C300 300 196 308 134 286 C62 262 30 206 54 160 C66 136 90 124 84 106 C78 88 96 72 118 66Z" fill="url(#burst)"/>
+<path d="M118 66 C170 40 224 66 254 98 C282 72 336 54 366 80 C384 98 366 128 344 148 C360 176 366 222 338 256 C300 300 196 308 134 286 C62 262 30 206 54 160 C66 136 90 124 84 106 C78 88 96 72 118 66Z" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+<path d="M150 110 C200 92 260 112 300 132 L344 150 C340 172 320 196 300 210 C268 236 214 252 172 246 C132 240 112 214 116 186 C118 160 128 124 150 110Z" fill="#f6f1e7"/>
+<g><rect x="186" y="140" width="16" height="58" rx="7" fill="#fbfaf6" stroke="#d6d0c4"/><rect x="224" y="138" width="16" height="60" rx="7" fill="#fbfaf6" stroke="#d6d0c4"/><rect x="262" y="140" width="16" height="58" rx="7" fill="#fbfaf6" stroke="#d6d0c4"/></g>
+<g fill="#cfc9bd"><circle cx="194" cy="150" r="1.8"/><circle cx="194" cy="160" r="1.8"/><circle cx="194" cy="170" r="1.8"/><circle cx="194" cy="180" r="1.8"/><circle cx="194" cy="190" r="1.8"/><circle cx="232" cy="150" r="1.8"/><circle cx="232" cy="160" r="1.8"/><circle cx="232" cy="170" r="1.8"/><circle cx="232" cy="180" r="1.8"/><circle cx="232" cy="190" r="1.8"/><circle cx="270" cy="150" r="1.8"/><circle cx="270" cy="160" r="1.8"/><circle cx="270" cy="170" r="1.8"/><circle cx="270" cy="180" r="1.8"/><circle cx="270" cy="190" r="1.8"/></g>
+<rect x="128" y="146" width="30" height="50" rx="5" fill="url(#chrome)"/>
+<g fill="url(#chrome)"><circle cx="196" cy="226" r="10"/><circle cx="230" cy="236" r="10"/><circle cx="264" cy="232" r="10"/></g>
+<path d="M300 214 L324 206" stroke="url(#chrome)" stroke-width="6" stroke-linecap="round"/>
+<g stroke="#f1f1f3" stroke-width="1" opacity=".95">
+<line x1="140" y1="157" x2="800" y2="152"/><line x1="140" y1="162" x2="800" y2="160"/><line x1="140" y1="167" x2="800" y2="167"/><line x1="140" y1="172" x2="800" y2="174"/><line x1="140" y1="177" x2="800" y2="181"/><line x1="140" y1="182" x2="800" y2="188"/>
+</g>
+</svg>
+</div></section>
+
+<style>
+.band{padding:clamp(52px,7vw,96px) 0}
+.alt{background:var(--bg2)}
+.sec-h{max-width:720px;margin-bottom:30px}
+.sec-h h2{font-size:clamp(36px,4.6vw,54px);line-height:1;margin:0 0 10px}
+.sec-h p{color:var(--soft);margin:0;font-size:18px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.feat .ic{width:46px;height:46px;border-radius:12px;background:var(--wood);display:grid;place-items:center;margin-bottom:12px}
+.feat .ic svg{width:24px;height:24px;fill:none;stroke:#ff6a5e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font-size:24px;margin:0 0 4px;line-height:1.1}
+.feat p{margin:0;color:var(--soft);font-size:16px}
+@media(max-width:860px){.feats{grid-template-columns:1fr 1fr}}@media(max-width:560px){.feats{grid-template-columns:1fr}}
+</style>
+<section class="band" id="features"><div class="wrap">
+<div class="sec-h"><h2>Everything a great teacher does, every day</h2><p>Built around one idea: practice only helps if someone tells you what to fix.</p></div>
+<div class="feats">
+<div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>A coach that hears you</h3><p>Every note graded live: clean, sharp, flat, wrong fret, or wrong string, with the fix in plain words.</p></div>
+<div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3v18M10 3v18M14 3v18M18 3v18M4 8h16M4 13h16"/></svg></div><h3>Chord check</h3><p>Strum once and see which strings rang and which were dead, plus the finger causing it.</p></div>
+<div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>Today's 15 minutes</h3><p>Open the app and press go. Your session is built from your weakest skills.</p></div>
+<div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Timing you can see</h3><p>Play with the click and get your average in milliseconds. Three clean runs and the tempo goes up by itself.</p></div>
+<div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Progress that's real</h3><p>Streaks, weekly minutes, accuracy charts, and a skill tree that unlocks only when the coach measures it.</p></div>
+<div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0"/></svg></div><h3>Before and after</h3><p>Record a 30-second check-in each week. Play Day 1 next to today and hear how far you've come.</p></div>
+</div>
+</div></section>
+
+<style>
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:16px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-left:56px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font:800 20px/40px "Barlow Condensed",sans-serif;text-align:center}
+.steps b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:22px}
+.steps span{color:var(--soft)}
+.cards{display:grid;gap:12px}
+.vcard{border-radius:16px;padding:14px 18px;border:1px solid var(--line);background:var(--card);box-shadow:0 14px 30px -22px rgba(42,24,16,.5)}
+.vcard b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:22px;display:block;line-height:1.1}
+.vcard span{color:var(--soft);font-size:15.5px}
+.vcard.ok{border-color:var(--ok);background:#e9f7ef}.vcard.ok b{color:#1d7a48}
+.vcard.bad{border-color:var(--red);background:#fdecea}.vcard.bad b{color:var(--red2)}
+.vcard.warn{border-color:var(--gold);background:#fbf1de}
+@media(max-width:820px){.how{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="coach"><div class="wrap how">
+<div>
+<div class="sec-h"><h2>How the coach works</h2><p>No cables or extra gear. Your phone's mic is enough.</p></div>
+<ol class="steps">
+<li><b>Pick an exercise or a chord</b><span>Open strings, finger drills, the pentatonic scale, note quizzes, or any chord from the program.</span></li>
+<li><b>Play it</b><span>The red dot shows where. The coach listens to every note, about 50 times a second.</span></li>
+<li><b>Get the fix, not just a score</b><span>"One finger off: move 1 fret toward the nut." Then it saves your result and plans tomorrow.</span></li>
+</ol>
+</div>
+<div class="cards" aria-label="Example coach feedback">
+<div class="vcard ok"><b>A, clean</b><span>Right note at string 6, fret 5.</span></div>
+<div class="vcard bad"><b>You played D#, target is D</b><span>One finger off: that's fret 6. Move 1 fret toward the nut to fret 5.</span></div>
+<div class="vcard warn"><b>A, but 46¢ sharp</b><span>Sharp usually means pressing too hard. Relax and press straight down.</span></div>
+<div class="vcard bad"><b>String 2 is dead</b><span>Your C chord: arch finger 2 so it stops touching the B string.</span></div>
+</div>
+</div></section>
+
+<style>
+.road{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.road a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;transition:transform .15s,border-color .15s}
+.road a:hover{transform:translateY(-3px);border-color:var(--red)}
+.road .n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:40px;line-height:1;color:var(--red2)}
+.road .t{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:20px;line-height:1.1;margin:6px 0 2px}
+.road .w{font-size:13px;color:var(--soft)}
+@media(max-width:900px){.road{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.final{background:var(--wood);color:var(--pearl);text-align:center}
+.final h2{font-size:clamp(38px,5vw,60px);line-height:1;margin:0 0 12px}
+.final p{color:#c9b5a2;margin:0 auto 24px;max-width:52ch}
+footer{padding:28px 0 40px;color:var(--soft);font-size:14.5px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<section class="band" id="program"><div class="wrap">
+<div class="sec-h"><h2>A 12-month road map</h2><p>Six phases with step-by-step lessons, tap-to-hear chord charts, and checkpoints. Soul, R&B, gospel and blues by month 9.</p></div>
+<div class="road">
+<a href="program.html#p1"><div class="n">01</div><div class="t">Foundations</div><div class="w">Weeks 1–4</div></a>
+<a href="program.html#p2"><div class="n">02</div><div class="t">Rhythm</div><div class="w">Weeks 5–10</div></a>
+<a href="program.html#p3"><div class="n">03</div><div class="t">Lead basics</div><div class="w">Weeks 11–18</div></a>
+<a href="program.html#p4"><div class="n">04</div><div class="t">Fretboard + theory</div><div class="w">Months 5–8</div></a>
+<a href="program.html#p5"><div class="n">05</div><div class="t">Your sound</div><div class="w">Months 9–12</div></a>
+<a href="program.html#p6"><div class="n">06</div><div class="t">Advanced</div><div class="w">Year 2+</div></a>
+</div>
+</div></section>
+<section class="band final"><div class="wrap">
+<h2>Pick up your guitar. We're listening.</h2>
+<p>Free to start. No account needed. Everything you play stays on your device.</p>
+<a class="btn red" href="app.html">Start practicing free</a>
+</div></section>
+<footer><div class="wrap"><span>© 2026 Guitar Academy · guitaracademy.online</span><span><a href="program.html">Program</a> · <a href="app.html">App</a> · <a href="privacy.html">Privacy policy</a></span></div></footer>
+</body>
+</html>

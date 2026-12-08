@@ -1,0 +1,98 @@
+import { StrictMode, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import Coach from './Coach';
+import Tuner from './Tuner';
+import Today from './Today';
+import ChordCheck from './ChordCheck';
+import Progress from './Progress';
+import SoundCheck from './SoundCheck';
+import './coach.css';
+import './app.css';
+
+type Tab = 'today' | 'coach' | 'chords' | 'tuner' | 'progress';
+interface Route {
+  tab: Tab;
+  arg?: string;
+}
+
+function parse(): Route {
+  const [t, arg] = location.hash.replace(/^#/, '').split('/');
+  const tab = (['today', 'coach', 'chords', 'tuner', 'progress'] as Tab[]).includes(t as Tab) ? (t as Tab) : 'today';
+  return { tab, arg: arg ? decodeURIComponent(arg) : undefined };
+}
+
+const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'today', label: 'Today', icon: 'M4 6h16M4 12h16M4 18h10' },
+  { id: 'coach', label: 'Coach', icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' },
+  { id: 'chords', label: 'Chords', icon: 'M6 3v18M10 3v18M14 3v18M18 3v18M4 8h16M4 13h16' },
+  { id: 'tuner', label: 'Tuner', icon: 'M12 20a8 8 0 1 0-8-8M12 12l4-4' },
+  { id: 'progress', label: 'Progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+];
+
+function App() {
+  const [route, setRoute] = useState<Route>(parse);
+  const [soundCheck, setSoundCheck] = useState(false);
+  useEffect(() => {
+    const on = () => {
+      setRoute(parse());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+
+  const view = (() => {
+    switch (route.tab) {
+      case 'coach':
+        return <Coach key={route.arg ?? 'c'} exerciseId={route.arg} />;
+      case 'chords':
+        return <ChordCheck key={route.arg ?? 'ch'} initial={route.arg} />;
+      case 'tuner':
+        return <Tuner />;
+      case 'progress':
+        return <Progress onSoundCheck={() => setSoundCheck(true)} />;
+      default:
+        return <Today onSoundCheck={() => setSoundCheck(true)} />;
+    }
+  })();
+
+  return (
+    <>
+      <header className="top">
+        <div className="wrap">
+          <a className="brand" href="./"><i />Guitar Academy</a>
+          <nav className="rail top-tabs" aria-label="App sections">
+            {TABS.map((t) => (
+              <a key={t.id} href={`#${t.id}`} className={route.tab === t.id ? 'on' : ''} aria-current={route.tab === t.id ? 'page' : undefined}>{t.label}</a>
+            ))}
+            <a href="program.html" className="prog">Program</a>
+          </nav>
+          <a href="program.html" className="prog-mobile">Program</a>
+        </div>
+      </header>
+      <main className="wrap app-main">{view}</main>
+      <footer className="wrap foot">
+        Play clean (no distortion) with the phone close to the guitar, or plug into an audio interface. · <a href="privacy.html">Privacy</a>
+      </footer>
+      <nav className="tabbar" aria-label="App sections">
+        {TABS.map((t) => (
+          <a key={t.id} href={`#${t.id}`} className={route.tab === t.id ? 'on' : ''} aria-current={route.tab === t.id ? 'page' : undefined}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>
+            <span>{t.label}</span>
+          </a>
+        ))}
+      </nav>
+      {soundCheck && <SoundCheck onClose={() => setSoundCheck(false)} />}
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js').catch(() => undefined));
+}

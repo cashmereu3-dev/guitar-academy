@@ -1,0 +1,16 @@
+{
+  "name": "Guitar Academy",
+  "short_name": "Guitar Academy",
+  "description": "Learn electric guitar with a coach that listens to you play.",
+  "start_url": "./app.html#today",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#24140d",
+  "theme_color": "#24140d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
