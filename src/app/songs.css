@@ -1,0 +1,17 @@
+/* ---------- songs + play-along coach ---------- */
+.song-list h2 small{font:600 14px Barlow,system-ui,sans-serif;color:var(--soft);margin-left:6px}
+.phase-seg{display:flex}.phase-seg button{flex:1;padding:0}
+.lesson-pick{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--soft)}
+.lesson-pick select{font:600 15px Barlow,system-ui,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.ex:disabled{opacity:.45;cursor:not-allowed}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+.hint{margin:0;color:var(--soft);font-size:15px}
+.song-tab-wrap{padding:14px 12px 8px}
+.song-tab svg{display:block;width:100%;--bg:#fffdf9;--ink:#2a1810;--soft:#7a6252;--line:#d9cbb8}
+.tab-key{margin:6px 2px 0;font-size:13px;color:#7a6252}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,150px));gap:10px}
+.shapes .cd{width:100%;height:auto}
+.next{margin:10px 0 0;color:var(--pearl);font-weight:600}
+.songs .now-note b{font-size:56px}
+@media(max-width:900px){.song-list{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.song-list .phase-seg,.song-list .lesson-pick{grid-column:1/-1}}
+@media(max-width:520px){.song-list{grid-template-columns:1fr 1fr}}

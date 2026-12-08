@@ -1,6 +1,8 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Coach from './Coach';
+import Songs from './Songs';
+import './songs.css';
 import Tuner from './Tuner';
 import Today from './Today';
 import ChordCheck from './ChordCheck';
@@ -9,7 +11,7 @@ import SoundCheck from './SoundCheck';
 import './coach.css';
 import './app.css';
 
-type Tab = 'today' | 'coach' | 'chords' | 'tuner' | 'progress';
+type Tab = 'today' | 'coach' | 'songs' | 'chords' | 'tuner' | 'progress';
 interface Route {
   tab: Tab;
   arg?: string;
@@ -17,13 +19,14 @@ interface Route {
 
 function parse(): Route {
   const [t, arg] = location.hash.replace(/^#/, '').split('/');
-  const tab = (['today', 'coach', 'chords', 'tuner', 'progress'] as Tab[]).includes(t as Tab) ? (t as Tab) : 'today';
+  const tab = (['today', 'coach', 'songs', 'chords', 'tuner', 'progress'] as Tab[]).includes(t as Tab) ? (t as Tab) : 'today';
   return { tab, arg: arg ? decodeURIComponent(arg) : undefined };
 }
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'today', label: 'Today', icon: 'M4 6h16M4 12h16M4 18h10' },
   { id: 'coach', label: 'Coach', icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' },
+  { id: 'songs', label: 'Songs', icon: 'M4 5h16M4 9h16M4 13h16M4 17h16M8 3v18' },
   { id: 'chords', label: 'Chords', icon: 'M6 3v18M10 3v18M14 3v18M18 3v18M4 8h16M4 13h16' },
   { id: 'tuner', label: 'Tuner', icon: 'M12 20a8 8 0 1 0-8-8M12 12l4-4' },
   { id: 'progress', label: 'Progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
@@ -45,6 +48,8 @@ function App() {
     switch (route.tab) {
       case 'coach':
         return <Coach key={route.arg ?? 'c'} exerciseId={route.arg} />;
+      case 'songs':
+        return <Songs key={route.arg ?? 's'} songId={route.arg} />;
       case 'chords':
         return <ChordCheck key={route.arg ?? 'ch'} initial={route.arg} />;
       case 'tuner':

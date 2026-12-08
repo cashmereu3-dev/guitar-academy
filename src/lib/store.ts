@@ -2,10 +2,10 @@
 
 export interface SessionRecord {
   at: number; // epoch ms
-  kind: 'exercise' | 'chord';
+  kind: 'exercise' | 'chord' | 'song';
   id: string; // exercise id or chord name
   title: string;
-  mode: 'follow' | 'tempo' | 'chord';
+  mode: 'follow' | 'tempo' | 'chord' | 'band';
   accuracy: number; // 0-100
   bpm: number | null;
   timing: number | null; // avg abs ms

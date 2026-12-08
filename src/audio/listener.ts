@@ -94,6 +94,8 @@ export class Listener {
   private analyser: AnalyserNode | null = null;
   /** High-resolution spectrum analyser (for chord checks). */
   spectrum: AnalyserNode | null = null;
+  /** Short-window spectrum for strum (chord) detection. */
+  chroma: AnalyserNode | null = null;
   private timer: number | null = null;
   private wake: { release: () => Promise<void> } | null = null;
   private buf = new Float32Array(2048);
@@ -118,6 +120,10 @@ export class Listener {
     this.spectrum.fftSize = 32768;
     this.spectrum.smoothingTimeConstant = 0;
     src.connect(this.spectrum);
+    this.chroma = c.createAnalyser();
+    this.chroma.fftSize = 8192;
+    this.chroma.smoothingTimeConstant = 0;
+    src.connect(this.chroma);
     this.timer = window.setInterval(() => this.tick(), 20);
     await this.lockScreen();
     document.addEventListener('visibilitychange', this.onVisible);
@@ -154,6 +160,7 @@ export class Listener {
     this.stream = null;
     this.analyser = null;
     this.spectrum = null;
+    this.chroma = null;
     document.removeEventListener('visibilitychange', this.onVisible);
     void this.wake?.release().catch(() => undefined);
     this.wake = null;
