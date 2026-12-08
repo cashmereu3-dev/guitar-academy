@@ -28,6 +28,8 @@ async function stripe(path: string, method = 'GET', body?: Record<string, string
 }
 
 const PREMIUM = new Set(['trialing', 'active', 'past_due']);
+// Owner accounts: always Premium, never charged.
+const OWNERS = new Set(['jvnashley@gmail.com', 'jevonashley2u@gmail.com', 'cashmere2u@icloud.com', 'cashmereu3@icloud.com']);
 const iso = (s?: number | null) => (s ? new Date(s * 1000).toISOString() : null);
 
 // deno-lint-ignore no-explicit-any
@@ -56,9 +58,11 @@ Deno.serve(async (req) => {
       const ins = await admin.from('subscriptions').insert({ user_id: user.id, email: user.email }).select('*').single();
       row = ins.data;
     }
+    const owner = OWNERS.has((user.email ?? '').toLowerCase());
     const view = () => ({
       configured: !!STRIPE_KEY,
-      premium: PREMIUM.has(row.status) && (!row.current_period_end || new Date(row.current_period_end) > new Date(Date.now() - 3 * 864e5)),
+      owner,
+      premium: owner || PREMIUM.has(row.status) && (!row.current_period_end || new Date(row.current_period_end) > new Date(Date.now() - 3 * 864e5)),
       status: row.status,
       trial_end: row.trial_end,
       current_period_end: row.current_period_end,
@@ -66,7 +70,7 @@ Deno.serve(async (req) => {
       trial_available: !row.trial_used,
     });
 
-    if (!STRIPE_KEY) return reply(view());
+    if (!STRIPE_KEY || owner) return reply(view());
 
     const sync = async () => {
       if (!row.stripe_customer_id) return;

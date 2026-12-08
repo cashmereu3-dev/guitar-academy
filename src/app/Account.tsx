@@ -142,8 +142,9 @@ export default function Account({ arg }: { arg?: string }) {
       <h1>{acct.session.user.email}</h1>
       {arg === 'welcome' && premium && <p className="toast" role="status">You're in. Everything is unlocked. Head to Songs and pick up where you left off.</p>}
       <div className="plan-card">
-        <h2>{premium ? (p?.status === 'trialing' ? 'Free trial' : 'Premium') : 'Free plan'}</h2>
+        <h2>{(p as { owner?: boolean } | null)?.owner ? 'Owner · full access' : premium ? (p?.status === 'trialing' ? 'Free trial' : 'Premium') : 'Free plan'}</h2>
         <p>
+          {(p as { owner?: boolean } | null)?.owner && 'Everything is unlocked on this account, free, always.'}
           {premium && p?.status === 'trialing' && `Your trial ends ${fmt(p.trial_end)}. ${p.cancel_at_period_end ? 'It is set to cancel, so you will not be charged.' : `Then ${PRICE}.`}`}
           {premium && p?.status === 'active' && (p.cancel_at_period_end ? `Canceled. Premium stays on until ${fmt(p.current_period_end)}.` : `${PRICE}, renews ${fmt(p.current_period_end)}.`)}
           {premium && p?.status === 'past_due' && 'Your last payment did not go through. Update your card to keep Premium.'}
@@ -152,7 +153,7 @@ export default function Account({ arg }: { arg?: string }) {
         {err && <p className="err" role="alert">{err}</p>}
         {acct.error && !p && <p className="err" role="alert">{acct.error}</p>}
         <div className="actions">
-          {premium ? (
+          {(p as { owner?: boolean } | null)?.owner ? null : premium ? (
             <button type="button" className="btn ghost" disabled={busy} onClick={() => run(openPortal)}>Manage or cancel subscription</button>
           ) : (
             <button type="button" className="btn red" disabled={busy} onClick={() => run(startCheckout)}>{busy ? 'Opening checkout…' : p?.trial_available === false ? `Subscribe for ${PRICE}` : `Start my ${TRIAL_DAYS}-day free trial`}</button>
