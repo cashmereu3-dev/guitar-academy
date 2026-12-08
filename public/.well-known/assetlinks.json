@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.guitaracademy.app",
+      "sha256_cert_fingerprints": [
+        "49:C5:6C:F3:11:F3:16:8B:AA:A3:7C:9A:67:C2:C9:17:A6:06:42:0C:AF:11:9C:7B:05:86:92:81:15:D2:83:D5"
+      ]
+    }
+  }
+]
