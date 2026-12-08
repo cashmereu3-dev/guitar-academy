@@ -2,6 +2,8 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Coach from './Coach';
 import Songs from './Songs';
+import Account, { Paywall } from './Account';
+import { isPremium, useAccount } from '../lib/account';
 import './songs.css';
 import Tuner from './Tuner';
 import Today from './Today';
@@ -11,7 +13,7 @@ import SoundCheck from './SoundCheck';
 import './coach.css';
 import './app.css';
 
-type Tab = 'today' | 'coach' | 'songs' | 'chords' | 'tuner' | 'progress';
+type Tab = 'today' | 'coach' | 'songs' | 'chords' | 'tuner' | 'progress' | 'account';
 interface Route {
   tab: Tab;
   arg?: string;
@@ -19,7 +21,7 @@ interface Route {
 
 function parse(): Route {
   const [t, arg] = location.hash.replace(/^#/, '').split('/');
-  const tab = (['today', 'coach', 'songs', 'chords', 'tuner', 'progress'] as Tab[]).includes(t as Tab) ? (t as Tab) : 'today';
+  const tab = (['today', 'coach', 'songs', 'chords', 'tuner', 'progress', 'account'] as Tab[]).includes(t as Tab) ? (t as Tab) : 'today';
   return { tab, arg: arg ? decodeURIComponent(arg) : undefined };
 }
 
@@ -44,19 +46,30 @@ function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
+  const acct = useAccount();
+  const premium = isPremium(acct);
+  const known = acct.ready || !!acct.plan;
+  const tab: Tab = route.tab === 'today' && !location.hash && known && !premium ? 'songs' : route.tab;
+  const locked = (what: string) => (known ? <Paywall what={what} /> : <p className="blurb">Checking your plan…</p>);
+
   const view = (() => {
-    switch (route.tab) {
+    switch (tab) {
+      case 'account':
+        return <Account key={route.arg ?? 'a'} arg={route.arg} />;
       case 'coach':
+        if (!premium) return locked('The Coach');
         return <Coach key={route.arg ?? 'c'} exerciseId={route.arg} />;
       case 'songs':
         return <Songs key={route.arg ?? 's'} songId={route.arg} />;
       case 'chords':
+        if (!premium) return locked('Chord check');
         return <ChordCheck key={route.arg ?? 'ch'} initial={route.arg} />;
       case 'tuner':
         return <Tuner />;
       case 'progress':
         return <Progress onSoundCheck={() => setSoundCheck(true)} />;
       default:
+        if (!premium) return locked('Your daily Today plan');
         return <Today onSoundCheck={() => setSoundCheck(true)} />;
     }
   })();
@@ -68,11 +81,13 @@ function App() {
           <a className="brand" href="./"><i />Guitar Academy</a>
           <nav className="rail top-tabs" aria-label="App sections">
             {TABS.map((t) => (
-              <a key={t.id} href={`#${t.id}`} className={route.tab === t.id ? 'on' : ''} aria-current={route.tab === t.id ? 'page' : undefined}>{t.label}</a>
+              <a key={t.id} href={`#${t.id}`} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined}>{t.label}</a>
             ))}
             <a href="program.html" className="prog">Program</a>
+            <a href="#account" className={`acct ${tab === 'account' ? 'on' : ''}`}>{acct.session ? (premium ? 'Account' : 'Upgrade') : 'Sign in'}</a>
           </nav>
           <a href="program.html" className="prog-mobile">Program</a>
+          <a href="#account" className="acct-mobile">{acct.session ? (premium ? 'Account' : 'Upgrade') : 'Sign in'}</a>
         </div>
       </header>
       <main className="wrap app-main">{view}</main>
@@ -81,7 +96,7 @@ function App() {
       </footer>
       <nav className="tabbar" aria-label="App sections">
         {TABS.map((t) => (
-          <a key={t.id} href={`#${t.id}`} className={route.tab === t.id ? 'on' : ''} aria-current={route.tab === t.id ? 'page' : undefined}>
+          <a key={t.id} href={`#${t.id}`} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>
             <span>{t.label}</span>
           </a>

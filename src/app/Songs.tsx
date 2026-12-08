@@ -6,6 +6,8 @@ import Fretboard from './Fretboard';
 import ChordDiagram from './ChordDiagram';
 import SongTab from './SongTab';
 import { addPracticeSeconds, addSession, best, getSettings, load } from '../lib/store';
+import { Paywall } from './Account';
+import { isPremium, useAccount } from '../lib/account';
 import { buildSongTargets, chromaOf, gradeSong, gradeStrum, loadLibrary, onTheWay, PHASE_NAMES, rank, type Library, type Song, type SongTarget } from './songData';
 
 type Mode = 'follow' | 'click' | 'band';
@@ -24,6 +26,8 @@ function markOf(v: Verdict | undefined): 'ok' | 'warn' | 'bad' | undefined {
 }
 
 export default function Songs({ songId }: { songId?: string }) {
+  const acct = useAccount();
+  const premium = isPremium(acct);
   const [lib, setLib] = useState<Library | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [song, setSong] = useState<Song | null>(null);
@@ -399,7 +403,7 @@ export default function Songs({ songId }: { songId?: string }) {
           const b = best(id);
           return (
             <button key={id} type="button" className={`ex ${id === song.id ? 'on' : ''}`} onClick={() => !running && pick(s)} disabled={running && id !== song.id}>
-              <span className="ex-phase">{s.genre} · {s.key}{b ? ` · best ${b.accuracy}%` : ''}</span>
+              <span className="ex-phase">{!premium && phaseNo > 1 ? 'Premium · ' : ''}{s.genre} · {s.key}{b ? ` · best ${b.accuracy}%` : ''}</span>
               <span className="ex-title">{s.title}</span>
             </button>
           );
@@ -412,6 +416,12 @@ export default function Songs({ songId }: { songId?: string }) {
         )}
       </aside>
 
+      {!premium && (lib.lessons.find((l) => l.id === song.lesson)?.phase ?? 1) > 1 ? (
+        <section className="stage-main">
+          <div className="ex-head"><div><p className="kicker">Lesson {lesson?.id} · {lesson?.title}</p><h1>{song.title}</h1><p className="blurb">{song.genre} · {song.key} · {song.display_bpm ?? `${song.bpm} BPM`} · {song.position}</p></div></div>
+          <Paywall what={`Phase ${phaseNo} songs`} />
+        </section>
+      ) : (
       <section className="stage-main">
         <div className="ex-head">
           <div>
@@ -530,6 +540,7 @@ export default function Songs({ songId }: { songId?: string }) {
         )}
         <p className="blurb">{song.tips}</p>
       </section>
+      )}
     </div>
   );
 }
