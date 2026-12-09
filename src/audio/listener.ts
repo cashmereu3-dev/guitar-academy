@@ -46,7 +46,9 @@ export class NoteTracker {
 
   push(f: Frame): void {
     // attack detection on the RMS envelope
-    const attack = f.rms > Math.max(0.012, this.floor * 3, this.smooth * 1.6) && f.t - this.lastOnset > 0.12;
+    // a noisy sound check can set a high floor; cap it so a normal pick stroke always counts
+    const floor = Math.min(this.floor, 0.008);
+    const attack = f.rms > Math.max(0.01, floor * 3, this.smooth * 1.6) && f.t - this.lastOnset > 0.12;
     if (attack) {
       this.lastOnset = f.t;
       this.pendingOnset = f.t;
@@ -54,7 +56,7 @@ export class NoteTracker {
     }
     this.smooth = this.smooth * 0.8 + f.rms * 0.2;
 
-    if (f.rms < this.floor) {
+    if (f.rms < floor) {
       if (this.quietSince < 0) this.quietSince = f.t;
       if (f.t - this.quietSince > 0.25) this.lastMidi = -1; // silence ends the previous note
       this.run = null;
@@ -62,7 +64,7 @@ export class NoteTracker {
     }
     this.quietSince = -1;
 
-    if (f.freq <= 0 || f.conf < 0.82) return;
+    if (f.freq <= 0 || f.conf < 0.72) return;
     const mf = freqToMidiFloat(f.freq);
     const midi = Math.round(mf);
     if (this.run && this.run.midi === midi) {
@@ -71,7 +73,7 @@ export class NoteTracker {
     } else {
       this.run = { midi, n: 1, freqs: [f.freq], start: f.t };
     }
-    if (this.run.n < 3) return;
+    if (this.run.n < 2) return;
 
     const isNewAttack = this.pendingOnset >= 0;
     const isPitchChange = midi !== this.lastMidi && f.t - this.lastEmit > 0.09;

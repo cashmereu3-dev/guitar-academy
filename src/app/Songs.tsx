@@ -11,7 +11,9 @@ import { isPremium, useAccount } from '../lib/account';
 import { buildSongTargets, chromaOf, gradeSong, gradeStrum, loadLibrary, onTheWay, PHASE_NAMES, rank, type Library, type Song, type SongTarget } from './songData';
 
 type Mode = 'follow' | 'click' | 'band';
-type Phase = 'idle' | 'loading' | 'countin' | 'running' | 'done';
+type Phase = 'idle' | 'ready' | 'loading' | 'countin' | 'running' | 'done';
+/** Seconds to get both hands on the guitar after pressing Start. */
+const READY_SECONDS = 5;
 const SPEEDS = [0.5, 0.75, 1];
 const bandCache = new Map<string, AudioBuffer>();
 
@@ -40,6 +42,8 @@ export default function Songs({ songId }: { songId?: string }) {
   const [idx, setIdx] = useState(0);
   const [last, setLast] = useState<Verdict | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
+  const [ready, setReady] = useState(0);
+  const ringing = useRef({ midi: -100, t: -100 });
   const [cursor, setCursor] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -147,11 +151,14 @@ export default function Songs({ songId }: { songId?: string }) {
     if (s.mode === 'follow') {
       const tg = s.targets[s.idx];
       if (!tg || tg.chord) return;
+      // the note you just got right is still ringing: don't count it against the next one
+      if (n.midi % 12 === ringing.current.midi % 12 && !tg.goal.some((g) => g % 12 === n.midi % 12) && n.t - ringing.current.t < 2.5) return;
       const v = gradeSong(tg, n.midi, n.cents);
       if (onTheWay(tg, n.midi)) { setLast(v); return; }
       const ok = rank(v) >= 2;
       if (!s.tried) { s.tried = true; record(s.idx, v); } else setLast(v);
       if (ok) {
+        ringing.current = { midi: n.midi, t: n.t };
         s.idx += 1;
         s.tried = false;
         setIdx(s.idx);
@@ -218,7 +225,7 @@ export default function Songs({ songId }: { songId?: string }) {
       tr.push(f);
       lastRms.current = f.rms;
       // strum onsets: read a short spectrum ~200 ms after each attack
-      const attack = f.rms > Math.max(0.012, tr.floor * 3, on.smooth * 1.6) && f.t - on.last > 0.12;
+      const attack = f.rms > Math.max(0.01, Math.min(tr.floor, 0.008) * 3, on.smooth * 1.5) && f.t - on.last > 0.12;
       on.smooth = on.smooth * 0.8 + f.rms * 0.2;
       if (attack) {
         on.last = f.t;
@@ -230,7 +237,7 @@ export default function Songs({ songId }: { songId?: string }) {
       }
       peak = Math.max(f.rms, peak * 0.85);
       setLevel(Math.min(100, Math.round(peak * 400)));
-      if (f.freq > 0 && f.conf > 0.85 && f.rms > 0.006) {
+      if (f.freq > 0 && f.conf > 0.75 && f.rms > 0.005) {
         const mf = freqToMidiFloat(f.freq);
         const m = Math.round(mf);
         setLive({ note: midiName(m), cents: Math.round((mf - m) * 100) });
@@ -271,6 +278,16 @@ export default function Songs({ songId }: { songId?: string }) {
     const c = audioCtx();
     if (!c) return;
     const s = st.current;
+    // give the player time to put the phone down and get both hands on the guitar
+    s.phase = 'ready';
+    setPhase('ready');
+    for (let k = READY_SECONDS; k > 0; k--) {
+      setReady(k);
+      await new Promise((r) => { timers.current.push(window.setTimeout(r, 1000)); });
+      if (st.current !== s || s.phase !== 'ready') return;
+    }
+    setReady(0);
+    tracker.current?.reset();
     s.started = performance.now();
     if (mode === 'follow') {
       s.phase = 'running';
@@ -300,10 +317,10 @@ export default function Songs({ songId }: { songId?: string }) {
       src.start(t0);
     } else {
       t0 = c.currentTime + 0.3;
-      const beats = bpb * (song.chords.length + 1);
+      const beats = bpb * (song.chords.length + 2);
       for (let k = 0; k < beats; k++) click(t0 + k * spb, k % bpb === 0, out);
     }
-    const startT = t0 + bpb * spb; // after one bar count-in
+    const startT = t0 + 2 * bpb * spb; // after a two-bar count-in
     s.start = startT;
     s.spb = spb;
     s.wins = s.targets.map((tg, i) => {
@@ -374,7 +391,7 @@ export default function Songs({ songId }: { songId?: string }) {
   const target = curIdx !== null && curIdx >= 0 ? targets[curIdx] ?? null : null;
   const tone = last ? (last.status === 'correct' ? 'ok' : last.status === 'wrong' || last.status === 'octave' ? 'bad' : 'warn') : '';
   const lesson = lib?.lessons.find((l) => l.id === lessonId);
-  const running = phase === 'running' || phase === 'countin' || phase === 'loading';
+  const running = phase === 'running' || phase === 'countin' || phase === 'loading' || phase === 'ready';
   const bestRec = song ? best(song.id) : null;
 
   if (loadErr) return <p className="err" role="alert">{loadErr}</p>;
@@ -457,8 +474,8 @@ export default function Songs({ songId }: { songId?: string }) {
               </>
             ) : (
               <>
-                <p className="now-label">
-                  {phase === 'loading' ? 'Loading the band…' : phase === 'countin' ? 'Count-in… get ready' : mode === 'follow' ? `Play ${Math.min(idx + 1, targets.length)} of ${targets.length}` : phase === 'running' ? `Bar ${Math.max(1, Math.floor((cursor ?? 0) / song.beats_per_bar) + 1)} of ${song.chords.length}` : `${targets.length} notes to play`}
+                <p className={`now-label${phase === 'ready' ? ' ready' : ''}`}>
+                  {phase === 'ready' ? `Hands on the guitar… ${ready}` : phase === 'loading' ? 'Loading the band…' : phase === 'countin' ? 'Count-in… play on the next bar' : mode === 'follow' ? `Play ${Math.min(idx + 1, targets.length)} of ${targets.length}` : phase === 'running' ? `Bar ${Math.max(1, Math.floor((cursor ?? 0) / song.beats_per_bar) + 1)} of ${song.chords.length}` : `${targets.length} notes to play`}
                 </p>
                 {target && (
                   <p className="now-note">
@@ -485,10 +502,10 @@ export default function Songs({ songId }: { songId?: string }) {
             <span>
               {phase === 'idle'
                 ? mode === 'follow'
-                  ? 'Press Start, then play the highlighted note. The coach waits for you, so go at your own pace.'
+                  ? 'Press Start, get your hands ready during the 5-second countdown, then play the highlighted note. The coach waits for you, so go at your own pace.'
                   : mode === 'click'
-                    ? 'Press Start. After one bar of clicks, play along. Every note is graded for pitch and timing.'
-                    : 'Press Start. After the count-in, play along with the band. Every note is graded for pitch and timing.'
+                    ? 'Press Start. You get 5 seconds to get ready, then two bars of clicks, then play along. Every note is graded for pitch and timing.'
+                    : 'Press Start. You get 5 seconds to get ready, then the count-in, then play along with the band. Every note is graded for pitch and timing.'
                 : 'Waiting for your first note…'}
             </span>
           )}
