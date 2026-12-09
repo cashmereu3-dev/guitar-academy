@@ -1,11 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "online.guitaracademy.app",
       "sha256_cert_fingerprints": [
-        "49:C5:6C:F3:11:F3:16:8B:AA:A3:7C:9A:67:C2:C9:17:A6:06:42:0C:AF:11:9C:7B:05:86:92:81:15:D2:83:D5"
+        "49:C5:6C:F3:11:F3:16:8B:AA:A3:7C:9A:67:C2:C9:17:A6:06:42:0C:AF:11:9C:7B:05:86:92:81:15:D2:83:D5",
+        "45:7F:61:C4:41:C5:EC:63:90:E8:CF:BB:84:DD:35:44:58:0A:7A:F1:DE:85:35:85:CB:2E:D0:8D:DB:46:68:A6"
       ]
     }
   }
