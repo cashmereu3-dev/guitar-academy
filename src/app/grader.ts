@@ -49,6 +49,10 @@ export function grade(target: Target, played: number, cents: number): Verdict {
   }
 
   const diff = played - target.midi;
+  // Phone mics often hear a string an octave off (strong harmonics, or a low hum under it). Count it.
+  if (Math.abs(diff) === 12 || Math.abs(diff) === 24) {
+    return { status: 'correct', played: target.midi, cents, headline: `${want}, clean`, detail: `Right note at ${where}.` };
+  }
   if (diff % 12 === 0) {
     return {
       status: 'octave',

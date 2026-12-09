@@ -99,3 +99,5 @@
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 button.node{font:inherit;text-align:left;width:100%}
 .tuner h2.h3{font-size:1.17em;margin:1em 0 .5em}
+
+.now-label.ready{font-size:30px;line-height:1.15;font-weight:800;color:var(--red2);letter-spacing:0}

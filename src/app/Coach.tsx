@@ -7,7 +7,10 @@ import Fretboard from './Fretboard';
 import { addPracticeSeconds, addSession, getSettings, getTempo, goodRuns, load, recordTempoRun, subscribe } from '../lib/store';
 
 type Mode = 'follow' | 'tempo';
-type Phase = 'idle' | 'countin' | 'running' | 'done';
+type Phase = 'idle' | 'ready' | 'countin' | 'running' | 'done';
+/** Seconds to get both hands on the guitar after pressing Start. */
+const READY_SECONDS = 5;
+const COUNT_IN = 8; // two bars of clicks
 
 function initialExercise(id?: string): Exercise {
   const m = location.hash.match(/coach\/([\w-]+)/);
@@ -50,11 +53,13 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
   const [live, setLive] = useState<{ note: string; cents: number } | null>(null);
   const [level, setLevel] = useState(0);
   const [beat, setBeat] = useState(-1);
+  const [ready, setReady] = useState(0);
   
   const listener = useRef<Listener | null>(null);
   const tracker = useRef<NoteTracker | null>(null);
   const st = useRef({ idx: 0, targets, verdicts: [] as Verdict[], mode, phase, start: 0, beatSec: 1, tried: false });
   const timers = useRef<number[]>([]);
+  const ringing = useRef({ midi: -100, t: -100 });
 
   st.current.targets = targets;
   st.current.mode = mode;
@@ -116,14 +121,18 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
     if (s.mode === 'follow') {
       const tg = s.targets[s.idx];
       if (!tg) return;
+      // the string you just got right is still ringing: don't count it against the next note
+      if (n.midi % 12 === ringing.current.midi % 12 && n.midi % 12 !== tg.midi % 12 && n.t - ringing.current.t < 2.5) return;
       const v = grade(tg, n.midi, n.cents);
       const pitchOk = v.status === 'correct' || v.status === 'sharp' || v.status === 'flat';
       if (!s.tried) {
         s.tried = true;
+        if (pitchOk) ringing.current = { midi: n.midi, t: n.t };
         record(s.idx, v, pitchOk);
       } else {
         setLast(v);
         if (pitchOk) {
+          ringing.current = { midi: n.midi, t: n.t };
           s.idx += 1;
           s.tried = false;
           setIdx(s.idx);
@@ -167,7 +176,7 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
       tr.push(f);
       peak = Math.max(f.rms, peak * 0.85);
       setLevel(Math.min(100, Math.round(peak * 400)));
-      if (f.freq > 0 && f.conf > 0.85 && f.rms > 0.006) {
+      if (f.freq > 0 && f.conf > 0.75 && f.rms > 0.005) {
         const mf = freqToMidiFloat(f.freq);
         const m = Math.round(mf);
         setLive({ note: midiName(m), cents: Math.round((mf - m) * 100) });
@@ -218,6 +227,17 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
     if (!(await ensureListening())) return;
     const c = audioCtx();
     if (!c) return;
+    // give the player time to put the phone down and get both hands on the guitar
+    const run = st.current;
+    run.phase = 'ready';
+    setPhase('ready');
+    for (let k = READY_SECONDS; k > 0; k--) {
+      setReady(k);
+      await new Promise((r) => { timers.current.push(window.setTimeout(r, 1000)); });
+      if (st.current !== run || run.phase !== 'ready') return;
+    }
+    setReady(0);
+    tracker.current?.reset();
     if (mode === 'follow') {
       st.current.phase = 'running';
       setPhase('running');
@@ -225,7 +245,7 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
     }
     const beatSec = 60 / bpm;
     const t0 = c.currentTime + 0.25;
-    const start = t0 + 4 * beatSec;
+    const start = t0 + COUNT_IN * beatSec;
     st.current.beatSec = beatSec;
     st.current.start = start;
     st.current.phase = 'countin';
@@ -234,9 +254,9 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
     const bus = c.createGain();
     bus.connect(c.destination);
     clickBus.current = bus;
-    for (let i = -4; i < n; i++) {
+    for (let i = -COUNT_IN; i < n; i++) {
       const tt = start + i * beatSec;
-      click(tt, i < 0 ? i === -4 : i % 4 === 0, bus);
+      click(tt, i < 0 ? (i + COUNT_IN) % 4 === 0 : i % 4 === 0, bus);
       const delay = Math.max(0, (tt - c.currentTime) * 1000);
       timers.current.push(
         window.setTimeout(() => {
@@ -347,7 +367,7 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
               </>
             ) : (
               <>
-                <p className="now-label">{phase === 'countin' ? `Count-in… ${beat + 5}` : `Play note ${Math.min(idx + 1, targets.length)} of ${targets.length}`}</p>
+                <p className={`now-label${phase === 'ready' ? ' ready' : ''}`}>{phase === 'ready' ? `Hands on the guitar… ${ready}` : phase === 'countin' ? `Count-in… ${beat < -4 ? `${beat + 9} (next bar: play)` : beat + 5}` : `Play note ${Math.min(idx + 1, targets.length)} of ${targets.length}`}</p>
                 {target && (
                   <p className="now-note">
                     <b>{midiName(target.midi)}</b>
@@ -382,7 +402,7 @@ export default function Coach({ exerciseId }: { exerciseId?: string }) {
               <span>{last.detail}</span>
             </>
           ) : (
-            <span>{phase === 'idle' ? 'Press Start, then play the red note. The coach tells you if it was right, and why if it wasn’t.' : 'Waiting for your first note…'}</span>
+            <span>{phase === 'idle' ? 'Press Start, get your hands ready during the 5-second countdown, then play the red note. The coach tells you if it was right, and why if it wasn’t.' : 'Waiting for your first note…'}</span>
           )}
         </div>
 

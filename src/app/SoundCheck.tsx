@@ -26,7 +26,7 @@ export default function SoundCheck({ onClose }: { onClose: () => void }) {
         if (quiet.length >= 100) {
           const sorted = [...quiet].sort((a, b) => a - b);
           const p80 = sorted[Math.floor(sorted.length * 0.8)];
-          floor = Math.min(0.03, Math.max(0.002, p80 * 2.5));
+          floor = Math.min(0.012, Math.max(0.002, p80 * 2.5));
           setSettings({ noiseFloor: floor });
           phase = 'pluck';
           setStep('pluck');

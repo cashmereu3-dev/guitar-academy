@@ -89,7 +89,7 @@ export default function ChordCheck({ initial }: { initial?: string }) {
     let smooth = 0;
     let lastHit = 0;
     li.onFrame = (f) => {
-      const attack = f.rms > Math.max(0.015, floor * 4, smooth * 1.8) && f.t - lastHit > 0.4;
+      const attack = f.rms > Math.max(0.012, Math.min(floor, 0.008) * 4, smooth * 1.6) && f.t - lastHit > 0.4;
       smooth = smooth * 0.85 + f.rms * 0.15;
       if (attack && !busy.current) {
         lastHit = f.t;
