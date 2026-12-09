@@ -4,6 +4,16 @@ import Coach from './Coach';
 import Songs from './Songs';
 import Account, { Paywall } from './Account';
 import { isPremium, PAYWALL, useAccount } from '../lib/account';
+
+// Opened from the Google Play app (Trusted Web Activity). Prices are hidden there until Play billing is set up.
+const IN_PLAY = (() => {
+  try {
+    if (document.referrer.startsWith('android-app://online.guitaracademy.app')) sessionStorage.setItem('ga-play', '1');
+    return sessionStorage.getItem('ga-play') === '1';
+  } catch {
+    return false;
+  }
+})();
 import './songs.css';
 import Tuner from './Tuner';
 import Today from './Today';
@@ -92,7 +102,9 @@ function App() {
         </div>
       </header>
       <main className="wrap app-main">
-        {!PAYWALL && <p className="promo-bar"><b>First week free.</b> Every song, lesson and the listening coach is unlocked. Then $15/month.</p>}
+        {!PAYWALL && (IN_PLAY
+          ? <p className="promo-bar"><b>Everything is unlocked.</b> Every song, lesson and the listening coach is free to use.</p>
+          : <p className="promo-bar"><b>First week free.</b> Every song, lesson and the listening coach is unlocked. Then $15/month.</p>)}
         {view}
       </main>
       <footer className="wrap foot">
